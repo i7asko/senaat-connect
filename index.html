@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENAAT Connect — Employee Directory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============ DESIGN TOKENS ============ */
+  :root{
+    --steel-50:#EDEEF0;      /* page background */
+    --panel:#FFFFFF;         /* card / panel surface */
+    --ink-900:#1B1D21;       /* primary text */
+    --ink-500:#6B7280;       /* secondary text */
+    --line:#D7DAE0;          /* borders / rails */
+
+    --orange:#FF5A1F;        /* primary accent + KSA */
+    --plate-blue:#33566E;    /* EGY */
+    --teal:#2F6B63;          /* VNM */
+    --amber:#B8862F;         /* IND */
+
+    --orange-tint:#FFE4D9;
+    --blue-tint:#DCE6EC;
+    --teal-tint:#DCEBE8;
+    --amber-tint:#F3E6CE;
+
+    --font-display:'Big Shoulders Display', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+
+    --radius:10px;
+    --shadow-card:0 1px 2px rgba(27,29,33,0.06), 0 1px 1px rgba(27,29,33,0.04);
+    --shadow-hover:0 8px 20px rgba(27,29,33,0.10), 0 2px 6px rgba(27,29,33,0.06);
+    --dur:180ms;
+  }
+  @media (prefers-reduced-motion: reduce){
+    :root{ --dur:0ms; }
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--steel-50);
+    color:var(--ink-900);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  button, input, select{ font-family:inherit; font-size:inherit; color:inherit; }
+  a{ color:inherit; }
+  ul{ margin:0; padding:0; }
+  :focus-visible{ outline:2px solid var(--orange); outline-offset:2px; border-radius:4px; }
+
+  .wrap{ max-width:1160px; margin:0 auto; padding:0 24px 64px; }
+
+  /* ============ HEADER ============ */
+  .hdr{
+    position:relative;
+    background:var(--ink-900);
+    color:#fff;
+    padding:28px 24px 24px;
+    overflow:hidden;
+  }
+  .hdr::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 28px);
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .hdr-inner{ position:relative; max-width:1160px; margin:0 auto; }
+  .hdr-top{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px 20px; }
+  .wordmark{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:34px;
+    letter-spacing:0.02em;
+    line-height:1;
+    margin:0;
+  }
+  .wordmark span{ color:var(--orange); }
+  .registry-count{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    color:rgba(255,255,255,0.65);
+    white-space:nowrap;
+  }
+  .registry-count strong{ color:#fff; font-weight:500; }
+  .subtitle{
+    margin:4px 0 16px;
+    color:rgba(255,255,255,0.6);
+    font-size:13.5px;
+    letter-spacing:0.03em;
+  }
+  .legend{ display:flex; flex-wrap:wrap; gap:14px; }
+  .legend-item{ display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11.5px; color:rgba(255,255,255,0.7); letter-spacing:0.04em; }
+  .legend-swatch{ width:9px; height:9px; border-radius:2px; flex:none; }
+
+  /* ============ CONTROLS ============ */
+  .controls{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:14px;
+    padding:20px 0 18px;
+  }
+  .view-toggle{
+    display:inline-flex; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:3px;
+  }
+  .view-toggle button{
+    border:none; background:transparent; padding:7px 14px; border-radius:6px; cursor:pointer;
+    font-weight:600; font-size:13px; color:var(--ink-500); display:flex; align-items:center; gap:6px;
+    transition:background var(--dur), color var(--dur);
+  }
+  .view-toggle button.active{ background:var(--ink-900); color:#fff; }
+  .view-toggle svg{ width:15px; height:15px; }
+
+  .filter-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+  .search-box{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:9px 12px; min-width:260px;
+  }
+  .search-box svg{ width:16px; height:16px; color:var(--ink-500); flex:none; }
+  .search-box input{
+    border:none; outline:none; background:transparent; width:100%;
+    font-family:var(--font-mono); font-size:13px; color:var(--ink-900);
+  }
+  .search-box input::placeholder{ color:var(--ink-500); letter-spacing:0.02em; }
+
+  .chip-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{
+    border:1px solid var(--line); background:var(--panel); border-radius:999px;
+    padding:6px 13px; font-size:12.5px; font-weight:600; font-family:var(--font-mono);
+    letter-spacing:0.03em; cursor:pointer; color:var(--ink-500);
+    transition:background var(--dur), color var(--dur), border-color var(--dur);
+  }
+  .chip.active{ background:var(--ink-900); border-color:var(--ink-900); color:#fff; }
+
+  .dept-select{
+    border:1px solid var(--line); background:var(--panel); border-radius:8px;
+    padding:8px 12px; font-size:13px; font-weight:500; cursor:pointer;
+  }
+
+  .empty-state{
+    text-align:center; padding:60px 20px; color:var(--ink-500);
+    font-family:var(--font-mono); font-size:13px; letter-spacing:0.03em;
+  }
+
+  .data-banner{
+    display:none;
+    background:var(--amber-tint); border:1px solid var(--amber); color:var(--ink-900);
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.03em;
+    padding:9px 14px; border-radius:8px; margin-top:18px;
+  }
+
+  /* ============ DIRECTORY GRID ============ */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(258px, 1fr)); gap:16px;
+  }
+  .card{
+    position:relative;
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 16px 14px; cursor:pointer; text-align:left;
+    box-shadow:var(--shadow-card);
+    transition:box-shadow var(--dur), transform var(--dur), border-color var(--dur);
+  }
+  .card:hover, .card:focus-visible{ box-shadow:var(--shadow-hover); transform:translateY(-2px); border-color:var(--line); }
+
+  .nameplate{
+    position:absolute; top:0; right:14px;
+    font-family:var(--font-mono); font-size:10px; font-weight:500; letter-spacing:0.06em;
+    color:#fff; padding:4px 8px 3px; border-radius:0 0 4px 4px;
+    display:flex; align-items:center; gap:5px;
+  }
+  .nameplate .rivet{ width:3px; height:3px; border-radius:50%; background:rgba(255,255,255,0.75); }
+
+  .card-top{ display:flex; align-items:center; gap:12px; margin-top:10px; }
+  .avatar{
+    width:44px; height:44px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:16px;
+    border:1.5px solid rgba(0,0,0,0.06);
+  }
+  .card-name{ font-family:var(--font-display); font-weight:700; font-size:17px; line-height:1.15; margin:0; }
+  .card-title{ font-size:12.5px; color:var(--ink-500); margin:2px 0 0; }
+
+  .card-meta{
+    margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-500); letter-spacing:0.02em;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .card-actions{ display:flex; gap:6px; }
+  .icon-btn{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--line); background:var(--steel-50);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition:background var(--dur), border-color var(--dur);
+  }
+  .icon-btn:hover{ background:var(--orange-tint); border-color:var(--orange); }
+  .icon-btn svg{ width:13px; height:13px; }
+
+  /* ============ ORG VIEW ============ */
+  .org-toolbar{ display:flex; gap:8px; margin-bottom:14px; }
+  .ghost-btn{
+    border:1px solid var(--line); background:var(--panel); border-radius:7px; padding:7px 12px;
+    font-size:12.5px; font-weight:600; cursor:pointer; color:var(--ink-900);
+  }
+  .ghost-btn:hover{ border-color:var(--ink-500); }
+
+  .org-panel{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px 22px 22px 10px; overflow-x:auto; }
+  .org-tree, .org-children{ list-style:none; margin:0; padding-left:26px; }
+  .org-tree{ padding-left:6px; }
+  .org-children{ border-left:2px solid var(--line); margin-left:15px; }
+  .org-children.collapsed{ display:none; }
+  .org-li{ position:relative; }
+  .org-node{
+    display:inline-flex; align-items:center; gap:9px; padding:7px 12px 7px 8px; margin:5px 0;
+    background:var(--steel-50); border:1px solid var(--line); border-radius:8px; cursor:pointer;
+    transition:border-color var(--dur), background var(--dur);
+  }
+  .org-node:hover{ border-color:var(--orange); }
+  .org-toggle{
+    width:16px; height:16px; border:none; background:transparent; cursor:pointer; color:var(--ink-500);
+    display:flex; align-items:center; justify-content:center; flex:none;
+    transition:transform var(--dur);
+  }
+  .org-toggle svg{ width:11px; height:11px; }
+  .org-toggle.open{ transform:rotate(90deg); }
+  .org-toggle.leaf{ visibility:hidden; }
+  .org-avatar{
+    width:26px; height:26px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:10.5px;
+    border:1px solid rgba(0,0,0,0.06);
+  }
+  .org-info strong{ display:block; font-size:12.5px; font-weight:600; line-height:1.2; }
+  .org-info small{ display:block; font-size:10.5px; color:var(--ink-500); margin-top:1px; }
+
+  /* ============ MODAL ============ */
+  .overlay{
+    position:fixed; inset:0; background:rgba(27,29,33,0.55); display:none;
+    align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    background:var(--panel); border-radius:14px; width:100%; max-width:420px;
+    padding:26px; position:relative; box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal-close{
+    position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:50%;
+    border:1px solid var(--line); background:var(--steel-50); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-close svg{ width:14px; height:14px; }
+  .modal-avatar{
+    width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:22px; margin-bottom:14px;
+  }
+  .modal-name{ font-family:var(--font-display); font-weight:700; font-size:23px; margin:0; }
+  .modal-title{ color:var(--ink-500); font-size:13.5px; margin:3px 0 16px; }
+  .modal-badge{
+    display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11px;
+    color:#fff; padding:4px 10px; border-radius:999px; letter-spacing:0.04em; margin-bottom:16px;
+  }
+  .modal-row{ display:flex; gap:10px; padding:9px 0; border-top:1px solid var(--steel-50); font-size:13px; }
+  .modal-row svg{ width:15px; height:15px; color:var(--ink-500); flex:none; margin-top:1px; }
+  .modal-row a{ text-decoration:none; }
+  .modal-row a:hover{ color:var(--orange); }
+
+  footer{ text-align:center; padding:30px 20px 10px; font-size:11.5px; color:var(--ink-500); font-family:var(--font-mono); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:560px){
+    .wordmark{ font-size:26px; }
+    .controls{ flex-direction:column; align-items:stretch; }
+    .filter-row{ flex-direction:column; align-items:stretch; }
+    .search-box{ min-width:0; }
+    .grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ ICON SPRITE ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.5c1.5 3 4 5.4 7 6.9l2.3-2.3c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1.2.6 1.2 1.2V20c0 .6-.6 1.2-1.2 1.2C11.9 21.2 2.8 12.1 2.8 3.2 2.8 2.6 3.4 2 4 2h3.4c.6 0 1.2.6 1.2 1.2 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1L6.6 10.5z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M12 6v6M12 12H6v0M12 12h6v0M6 14v2M18 14v2"/></symbol>
+</svg>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <h1 class="wordmark">SENAAT <span>//</span> CONNECT</h1>
+      <div class="registry-count"><strong id="countNum">30</strong> RECORDS INDEXED</div>
+    </div>
+    <p class="subtitle">Group-wide employee directory — find anyone, anywhere in the network.</p>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="data-banner" id="dataBanner"></div>
+
+  <div class="controls">
+    <div class="view-toggle">
+      <button id="btnDirectory" class="active" onclick="setView('directory')">
+        <svg><use href="#i-grid"/></svg> Directory
+      </button>
+      <button id="btnOrg" onclick="setView('org')">
+        <svg><use href="#i-tree"/></svg> Org Chart
+      </button>
+    </div>
+
+    <div class="filter-row" id="directoryControls">
+      <div class="search-box">
+        <svg><use href="#i-search"/></svg>
+        <input id="searchInput" type="text" placeholder="QUERY NAME, TITLE, OR DEPT" oninput="render()">
+      </div>
+      <div class="chip-row" id="chipRow"></div>
+      <select class="dept-select" id="deptSelect" onchange="render()">
+        <option value="ALL">All Departments</option>
+      </select>
+    </div>
+
+    <div class="org-toolbar" id="orgControls" style="display:none">
+      <button class="ghost-btn" onclick="setAllOrgNodes(true)">Expand all</button>
+      <button class="ghost-btn" onclick="setAllOrgNodes(false)">Collapse all</button>
+    </div>
+  </div>
+
+  <div id="directoryView">
+    <div class="grid" id="grid"></div>
+    <div class="empty-state" id="emptyState" style="display:none">NO MATCHES — try a different name, title, or department.</div>
+  </div>
+
+  <div id="orgView" class="org-panel" style="display:none">
+    <ul class="org-tree" id="orgTree"></ul>
+  </div>
+
+  <footer>SENAAT CONNECT · Reads live from the "EmployeeDirectory" SharePoint list when available, falls back to sample data otherwise — see build notes in source.</footer>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" id="modalPanel">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   SENAAT CONNECT — Employee Directory
+   -----------------------------------------------------------------------
+   LIVE DATA (implemented below, via loadEmployees()):
+
+   This page auto-detects whether it's running inside SharePoint
+   (checks for _spPageContextInfo) and, if so, pulls live records from
+   a SharePoint list named "EmployeeDirectory" using the REST API with
+   the visitor's own SharePoint session — no app registration needed.
+   If the list is missing, empty, or the page is opened outside
+   SharePoint (e.g. local preview), it falls back to SAMPLE_EMPLOYEES
+   below and shows a small banner saying so.
+
+   TO GO LIVE:
+   1. On your SharePoint site, create a list titled exactly
+      "EmployeeDirectory" (change LIST_NAME below if you use another
+      name).
+   2. Add these columns — name them exactly as shown, with no spaces,
+      so the internal column name matches what the code requests:
+        JobTitle        Single line of text
+        Department      Single line of text (or Choice)
+        Subsidiary      Choice: KSA / EGY / VNM / IND
+        Location        Single line of text
+        Email           Single line of text
+        Phone           Single line of text
+        ReportsToEmail  Single line of text — the manager's Email
+                         value; leave blank for the top of the org
+      (The built-in "Title" column holds the employee's full name.)
+   3. Add one item per employee. Populate/refresh it however fits your
+      process — manual entry, or a scheduled Power Automate flow
+      pulling from HR/Entra ID, same pattern as the marketplace list.
+   4. Re-open this page from within SharePoint — it'll pick up the
+      list automatically, no code changes required.
+
+   ALTERNATIVE — Microsoft Graph (Azure AD) direct:
+     GET https://graph.microsoft.com/v1.0/users
+       ?$select=id,displayName,jobTitle,department,officeLocation,mail,mobilePhone
+     Always current with Entra ID, but needs an app registration with
+     admin-consented permissions and MSAL.js token handling in the
+     browser — more setup than the list-based route above, and only
+     worth it if you don't want a separate list to maintain.
+   ===================================================================== */
+
+const SUBS = {
+  KSA:{ label:'Saudi Arabia (HQ)', code:'SA', color:'var(--orange)',     tint:'var(--orange-tint)' },
+  EGY:{ label:'Egypt',             code:'EG', color:'var(--plate-blue)', tint:'var(--blue-tint)'   },
+  VNM:{ label:'Vietnam',           code:'VN', color:'var(--teal)',       tint:'var(--teal-tint)'   },
+  IND:{ label:'India',             code:'IN', color:'var(--amber)',      tint:'var(--amber-tint)'  }
+};
+
+const SAMPLE_EMPLOYEES = [
+{id:1,name:"Khalid Al-Rashid",title:"Group Chief Executive Officer",dept:"Executive Office",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"KhalidAlRashid@SENAAT.com",phone:"+966 13 555 0101",rep:null},
+{id:2,name:"Fatima El-Sayed",title:"Chief Financial Officer",dept:"Finance",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"FatimaElSayed@SENAAT.com",phone:"+966 13 555 0102",rep:1},
+{id:3,name:"Omar Haddad",title:"Chief Operating Officer",dept:"Operations",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"OmarHaddad@SENAAT.com",phone:"+966 13 555 0103",rep:1},
+{id:4,name:"Layla Mansour",title:"Chief HR Officer",dept:"Human Resources",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"LaylaMansour@SENAAT.com",phone:"+966 13 555 0104",rep:1},
+{id:5,name:"Rashid Al-Otaibi",title:"Chief Information Officer",dept:"IT & Digital",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"RashidAlOtaibi@SENAAT.com",phone:"+966 13 555 0105",rep:1},
+{id:6,name:"Youssef Nasser",title:"VP, Engineering",dept:"Engineering",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"YoussefNasser@SENAAT.com",phone:"+966 13 555 0106",rep:3},
+{id:7,name:"Mona Aziz",title:"VP, Procurement & Supply Chain",dept:"Procurement",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"MonaAziz@SENAAT.com",phone:"+966 13 555 0107",rep:3},
+{id:8,name:"Sara Al-Zahrani",title:"HSE Director",dept:"Health, Safety & Environment",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"SaraAlZahrani@SENAAT.com",phone:"+966 13 555 0108",rep:3},
+{id:9,name:"Ibrahim El-Masry",title:"Country Manager, Egypt",dept:"Executive Office",sub:"EGY",loc:"Cairo, Egypt",email:"IbrahimElMasry@SENAAT.com",phone:"+20 2 555 0109",rep:1},
+{id:10,name:"Trang Nguyen",title:"Country Manager, Vietnam",dept:"Executive Office",sub:"VNM",loc:"Ho Chi Minh City, Vietnam",email:"TrangNguyen@SENAAT.com",phone:"+84 28 555 0110",rep:1},
+{id:11,name:"Aditi Sharma",title:"Country Manager, India",dept:"Executive Office",sub:"IND",loc:"Mumbai, India",email:"AditiSharma@SENAAT.com",phone:"+91 22 555 0111",rep:1},
+{id:12,name:"Hassan Qureshi",title:"IT Infrastructure Manager",dept:"IT & Digital",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"HassanQureshi@SENAAT.com",phone:"+966 13 555 0112",rep:5},
+{id:13,name:"Noor Abdullah",title:"SharePoint & Apps Administrator",dept:"IT & Digital",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"NoorAbdullah@SENAAT.com",phone:"+966 13 555 0113",rep:12},
+{id:14,name:"Bilal Rahman",title:"Database Administrator",dept:"IT & Digital",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"BilalRahman@SENAAT.com",phone:"+966 13 555 0114",rep:12},
+{id:15,name:"Dana Al-Kaabi",title:"Service Desk Lead",dept:"IT & Digital",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"DanaAlKaabi@SENAAT.com",phone:"+966 13 555 0115",rep:12},
+{id:16,name:"Mariam Youssef",title:"Finance Manager",dept:"Finance",sub:"EGY",loc:"Cairo, Egypt",email:"MariamYoussef@SENAAT.com",phone:"+20 2 555 0116",rep:2},
+{id:17,name:"Karim Fathy",title:"Accounts Payable Supervisor",dept:"Finance",sub:"EGY",loc:"Cairo, Egypt",email:"KarimFathy@SENAAT.com",phone:"+20 2 555 0117",rep:16},
+{id:18,name:"Priya Nair",title:"Finance Manager",dept:"Finance",sub:"IND",loc:"Mumbai, India",email:"PriyaNair@SENAAT.com",phone:"+91 22 555 0118",rep:2},
+{id:19,name:"Le Van Minh",title:"Plant Manager",dept:"Operations",sub:"VNM",loc:"Ho Chi Minh City, Vietnam",email:"LeVanMinh@SENAAT.com",phone:"+84 28 555 0119",rep:3},
+{id:20,name:"Ahmed Farouk",title:"Production Supervisor",dept:"Operations",sub:"VNM",loc:"Ho Chi Minh City, Vietnam",email:"AhmedFarouk@SENAAT.com",phone:"+84 28 555 0120",rep:19},
+{id:21,name:"Sana Bukhari",title:"Quality Assurance Manager",dept:"Quality Assurance",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"SanaBukhari@SENAAT.com",phone:"+966 13 555 0121",rep:6},
+{id:22,name:"Tariq Alami",title:"QA Engineer",dept:"Quality Assurance",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"TariqAlami@SENAAT.com",phone:"+966 13 555 0122",rep:21},
+{id:23,name:"Reem Al-Dosari",title:"Procurement Specialist",dept:"Procurement",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"ReemAlDosari@SENAAT.com",phone:"+966 13 555 0123",rep:7},
+{id:24,name:"Vikram Rao",title:"Supply Chain Analyst",dept:"Procurement",sub:"IND",loc:"Mumbai, India",email:"VikramRao@SENAAT.com",phone:"+91 22 555 0124",rep:7},
+{id:25,name:"Nadia Chraibi",title:"HR Business Partner",dept:"Human Resources",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"NadiaChraibi@SENAAT.com",phone:"+966 13 555 0125",rep:4},
+{id:26,name:"Jamal Al-Suwaidi",title:"Talent Acquisition Lead",dept:"Human Resources",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"JamalAlSuwaidi@SENAAT.com",phone:"+966 13 555 0126",rep:4},
+{id:27,name:"Huong Tran",title:"HR Coordinator",dept:"Human Resources",sub:"VNM",loc:"Ho Chi Minh City, Vietnam",email:"HuongTran@SENAAT.com",phone:"+84 28 555 0127",rep:4},
+{id:28,name:"Farah Elbaz",title:"Legal & Compliance Counsel",dept:"Legal & Compliance",sub:"EGY",loc:"Cairo, Egypt",email:"FarahElbaz@SENAAT.com",phone:"+20 2 555 0128",rep:1},
+{id:29,name:"Salim Al-Harthy",title:"Sales & Marketing Director",dept:"Sales & Marketing",sub:"KSA",loc:"Dammam, Saudi Arabia",email:"SalimAlHarthy@SENAAT.com",phone:"+966 13 555 0129",rep:3},
+{id:30,name:"Deepa Menon",title:"Marketing Specialist",dept:"Sales & Marketing",sub:"IND",loc:"Mumbai, India",email:"DeepaMenon@SENAAT.com",phone:"+91 22 555 0130",rep:29}
+];
+
+// live data — populated by loadEmployees() at startup; falls back to SAMPLE_EMPLOYEES
+let EMPLOYEES = SAMPLE_EMPLOYEES;
+let byId = new Map(EMPLOYEES.map(e => [e.id, e]));
+let isLiveData = false;
+let activeSub = 'ALL';
+let currentView = 'directory';
+
+function initials(name){
+  const parts = name.replace('-', ' ').split(' ').filter(Boolean);
+  return (parts[0][0] + (parts[parts.length-1][0]||'')).toUpperCase();
+}
+
+function buildLegend(){
+  const el = document.getElementById('legend');
+  el.innerHTML = Object.entries(SUBS).map(([key,s]) =>
+    `<div class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.code} · ${s.label}</div>`
+  ).join('');
+}
+
+function buildChips(){
+  const el = document.getElementById('chipRow');
+  const all = [['ALL','All']].concat(Object.entries(SUBS).map(([k,s]) => [k, s.code]));
+  el.innerHTML = all.map(([key,label]) =>
+    `<button class="chip${key===activeSub?' active':''}" data-sub="${key}" onclick="setSub('${key}')">${label}</button>`
+  ).join('');
+}
+
+function buildDeptSelect(){
+  const el = document.getElementById('deptSelect');
+  const depts = [...new Set(EMPLOYEES.map(e => e.dept))].sort();
+  el.innerHTML = '<option value="ALL">All Departments</option>' +
+    depts.map(d => `<option value="${d}">${d}</option>`).join('');
+}
+
+function setSub(sub){
+  activeSub = sub;
+  buildChips();
+  render();
+}
+
+function matches(e, term, dept){
+  const subOk = activeSub === 'ALL' || e.sub === activeSub;
+  const deptOk = dept === 'ALL' || e.dept === dept;
+  const t = term.trim().toLowerCase();
+  const termOk = !t || e.name.toLowerCase().includes(t) || e.title.toLowerCase().includes(t) || e.dept.toLowerCase().includes(t);
+  return subOk && deptOk && termOk;
+}
+
+function render(){
+  const term = document.getElementById('searchInput').value;
+  const dept = document.getElementById('deptSelect').value;
+  const filtered = EMPLOYEES.filter(e => matches(e, term, dept));
+  document.getElementById('countNum').textContent = filtered.length;
+
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('emptyState');
+  if(filtered.length === 0){
+    grid.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  grid.style.display = 'grid';
+  empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map(e => {
+    const s = SUBS[e.sub];
+    return `
+    <button class="card" onclick="openModal(${e.id})">
+      <div class="nameplate" style="background:${s.color}">
+        <span class="rivet"></span>${s.code}-${String(e.id).padStart(3,'0')}<span class="rivet"></span>
+      </div>
+      <div class="card-top">
+        <div class="avatar" style="background:${s.tint};color:${s.color}">${initials(e.name)}</div>
+        <div>
+          <p class="card-name">${e.name}</p>
+          <p class="card-title">${e.title}</p>
+        </div>
+      </div>
+      <div class="card-meta">
+        <span>${e.dept}</span>
+        <span class="card-actions">
+          <span class="icon-btn" title="Email"><svg><use href="#i-mail"/></svg></span>
+          <span class="icon-btn" title="Call"><svg><use href="#i-phone"/></svg></span>
+        </span>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+/* ============ MODAL ============ */
+function openModal(id){
+  const e = byId.get(id);
+  const s = SUBS[e.sub];
+  const rep = e.rep ? byId.get(e.rep) : null;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-avatar" style="background:${s.tint};color:${s.color}">${initials(e.name)}</div>
+    <h2 class="modal-name">${e.name}</h2>
+    <p class="modal-title">${e.title} · ${e.dept}</p>
+    <div class="modal-badge" style="background:${s.color}">${s.code}-${String(e.id).padStart(3,'0')} · ${s.label}</div>
+    <div class="modal-row"><svg><use href="#i-mail"/></svg><a href="mailto:${e.email}">${e.email}</a></div>
+    <div class="modal-row"><svg><use href="#i-phone"/></svg><a href="tel:${e.phone.replace(/\\s/g,'')}">${e.phone}</a></div>
+    <div class="modal-row"><svg><use href="#i-grid"/></svg><span>${e.loc}</span></div>
+    ${rep ? `<div class="modal-row"><svg><use href="#i-tree"/></svg><span>Reports to ${rep.name}</span></div>` : ''}
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape') closeModal(); });
+
+/* ============ VIEW TOGGLE ============ */
+function setView(view){
+  currentView = view;
+  document.getElementById('btnDirectory').classList.toggle('active', view==='directory');
+  document.getElementById('btnOrg').classList.toggle('active', view==='org');
+  document.getElementById('directoryControls').style.display = view==='directory' ? 'flex' : 'none';
+  document.getElementById('orgControls').style.display = view==='org' ? 'flex' : 'none';
+  document.getElementById('directoryView').style.display = view==='directory' ? '' : 'none';
+  document.getElementById('orgView').style.display = view==='org' ? 'block' : 'none';
+  if(view==='org' && !document.getElementById('orgTree').innerHTML) renderOrgTree();
+}
+
+/* ============ ORG TREE ============ */
+function renderOrgTree(){
+  const children = new Map();
+  EMPLOYEES.forEach(e => {
+    if(!children.has(e.rep)) children.set(e.rep, []);
+    children.get(e.rep).push(e);
+  });
+  function buildList(parentId){
+    const kids = children.get(parentId) || [];
+    if(kids.length === 0) return '';
+    return `<ul class="org-children">${kids.map(e => buildNode(e)).join('')}</ul>`;
+  }
+  function buildNode(e){
+    const s = SUBS[e.sub];
+    const hasKids = (children.get(e.id) || []).length > 0;
+    return `
+    <li class="org-li">
+      <div class="org-node" onclick="openModal(${e.id})">
+        ${hasKids ? `<button class="org-toggle open" onclick="event.stopPropagation();toggleOrgNode(this)"><svg><use href="#i-chevron"/></svg></button>`
+                   : `<span class="org-toggle leaf"></span>`}
+        <span class="org-avatar" style="background:${s.tint};color:${s.color}">${initials(e.name)}</span>
+        <span class="org-info"><strong>${e.name}</strong><small>${e.title}</small></span>
+      </div>
+      ${buildList(e.id)}
+    </li>`;
+  }
+  document.getElementById('orgTree').innerHTML = buildList(null);
+}
+function toggleOrgNode(btn){
+  const childUl = btn.closest('.org-li').querySelector(':scope > .org-children');
+  if(!childUl) return;
+  const collapsed = childUl.classList.toggle('collapsed');
+  btn.classList.toggle('open', !collapsed);
+}
+function setAllOrgNodes(open){
+  document.querySelectorAll('.org-children').forEach(ul => ul.classList.toggle('collapsed', !open));
+  document.querySelectorAll('.org-toggle:not(.leaf)').forEach(b => b.classList.toggle('open', open));
+}
+
+/* ============ LIVE DATA LOADING ============ */
+const LIST_NAME = 'EmployeeDirectory'; // rename here if your SharePoint list uses a different title
+
+async function loadEmployees(){
+  if (typeof _spPageContextInfo === 'undefined') {
+    // Not running inside a SharePoint page (e.g. local preview) — use sample data.
+    return { data: SAMPLE_EMPLOYEES, live: false };
+  }
+  try {
+    const url = `${_spPageContextInfo.webAbsoluteUrl}/_api/web/lists/getbytitle('${LIST_NAME}')/items` +
+      `?$select=Id,Title,JobTitle,Department,Subsidiary,Location,Email,Phone,ReportsToEmail&$top=500`;
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json;odata=nometadata' },
+      credentials: 'same-origin'
+    });
+    if (!res.ok) throw new Error(`SharePoint REST returned ${res.status}`);
+    const json = await res.json();
+    const items = json.value || [];
+    if (items.length === 0) throw new Error('List returned no items');
+
+    // Map list items -> app shape, then resolve "reports to" by email -> item id.
+    const raw = items.map(it => ({
+      id: it.Id,
+      name: it.Title,
+      title: it.JobTitle || '',
+      dept: it.Department || '',
+      sub: it.Subsidiary || 'KSA',
+      loc: it.Location || '',
+      email: it.Email || '',
+      phone: it.Phone || '',
+      repEmail: (it.ReportsToEmail || '').toLowerCase()
+    }));
+    const emailToId = new Map(raw.map(e => [e.email.toLowerCase(), e.id]));
+    const data = raw.map(e => ({ ...e, rep: e.repEmail ? (emailToId.get(e.repEmail) || null) : null }));
+    return { data, live: true };
+  } catch (err) {
+    console.warn('SENAAT Connect: could not load the live list, showing sample data instead.', err);
+    return { data: SAMPLE_EMPLOYEES, live: false };
+  }
+}
+
+function showBanner(live){
+  const banner = document.getElementById('dataBanner');
+  if (live) { banner.style.display = 'none'; return; }
+  banner.style.display = 'block';
+  banner.textContent = typeof _spPageContextInfo === 'undefined'
+    ? 'PREVIEW MODE — showing sample data. Open this page from SharePoint to load the live directory.'
+    : `SHOWING SAMPLE DATA — the "${LIST_NAME}" list wasn't found or is empty. Create it to go live.`;
+}
+
+/* ============ INIT ============ */
+(async function init(){
+  const { data, live } = await loadEmployees();
+  EMPLOYEES = data;
+  byId = new Map(EMPLOYEES.map(e => [e.id, e]));
+  isLiveData = live;
+  showBanner(live);
+  buildLegend();
+  buildChips();
+  buildDeptSelect();
+  render();
+})();
+</script>
+</body>
+</html>
